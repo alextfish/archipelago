@@ -104,6 +104,25 @@ describe("FlowPuzzle basic water propagation and blocking", () => {
     const allowed = p.couldPlaceBridgeOfType("L", "R", "wood");
     expect(allowed).toBe(false);
   });
+
+  it("bridge types use flow-dam style", () => {
+    const spec: FlowPuzzleSpec = {
+      id: "flow1",
+      size: { width: 3, height: 1 },
+      islands: [],
+      bridgeTypes: [{ id: "wood", colour: "brown", count: 1 }],
+      flowSquares: [
+        { x: 0, y: 0, outgoing: ["E"], isSource: true },
+        { x: 1, y: 0, outgoing: ["E"] },
+        { x: 2, y: 0, outgoing: [] }
+      ],
+      edgeInputs: [{ x: 0, y: 0 }],
+      constraints: [],
+      maxNumBridges: 2
+    };
+    const p = new FlowPuzzle(spec);
+    expect(p.getAvailableBridgeTypes()[0]?.style).toBe('flow-dam');
+  });
 });
 
 describe("FlowPuzzle water change wave sequences", () => {

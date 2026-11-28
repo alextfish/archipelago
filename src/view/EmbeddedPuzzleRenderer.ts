@@ -79,6 +79,7 @@ export class EmbeddedPuzzleRenderer extends BasePuzzleRenderer implements IPuzzl
         // time on the same renderer starts cleanly.
         this.destroy();
 
+        this.syncBridgeSpriteStyle(puzzle);
         this.createConstraintNPCsFromPuzzleConstraints(puzzle);
     }
 

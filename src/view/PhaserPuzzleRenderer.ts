@@ -16,6 +16,7 @@ export class PhaserPuzzleRenderer extends BasePuzzleRenderer {
     // island, bridge, and constraint visuals before drawing the next puzzle.
     this.destroy();
 
+    this.syncBridgeSpriteStyle(puzzle);
     // Create island sprites and constraint NPC indicators for each island
     for (const island of puzzle.islands) {
       const worldPos = this.gridMapper.gridToWorld(island.x, island.y);

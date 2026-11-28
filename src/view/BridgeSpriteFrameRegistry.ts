@@ -14,14 +14,18 @@ export const BridgeSpriteFrames = {
   FRAME_ISLAND: 36,
 
   /** Horizontal bridge component frames */
-  H_BRIDGE_LEFT: 55,
-  H_BRIDGE_CENTRE: 56,
-  H_BRIDGE_RIGHT: 57,
+  H_BRIDGE_LEFT: 0,
+  H_BRIDGE_CENTRE: 1,
+  H_BRIDGE_RIGHT: 2,
 
   /** Vertical bridge component frames */
-  V_BRIDGE_BOTTOM: 58,
-  V_BRIDGE_MIDDLE: 59,
-  V_BRIDGE_TOP: 60,
+  V_BRIDGE_BOTTOM: 3,
+  V_BRIDGE_MIDDLE: 4,
+  V_BRIDGE_TOP: 5,
+
+  /** Flow puzzle dam bridge offset */
+  FLOW_DAM_BRIDGE_OFFSET: 0,
+  WOODEN_BRIDGE_OFFSET: 55,
 
   /** Single-tile bridge frames */
   UNFINISHED_BRIDGE: 61,
@@ -103,4 +107,23 @@ export function getBridgeSegmentFrame(
 
   // Add offset for double bridges
   return isDouble ? baseFrame + BridgeSpriteFrames.DOUBLE_BRIDGE_OFFSET : baseFrame;
+}
+
+/**
+ * Central bridge style types
+ */
+export type BridgeSpriteStyle = 'wooden' | 'flow-dam';
+
+/**
+ * Normalise a BridgeType.style string to a bridge sprite style.
+ * Unknown and legacy styles retain the existing wooden appearance.
+ */
+export function normalizeBridgeSpriteStyle(style?: string): BridgeSpriteStyle {
+  return style === 'flow-dam' ? 'flow-dam' : 'wooden';
+}
+
+export function getBridgeSpriteStyleOffset(style?: string): number {
+  return normalizeBridgeSpriteStyle(style) === 'flow-dam'
+    ? BridgeSpriteFrames.FLOW_DAM_BRIDGE_OFFSET
+    : BridgeSpriteFrames.WOODEN_BRIDGE_OFFSET;
 }

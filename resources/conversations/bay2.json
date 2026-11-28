@@ -1,0 +1,49 @@
+{
+    "id": "bay2",
+    "npcId": "npcBaySeries2",
+    "start": "intro",
+    "nodes": 
+    {
+        "intro": 
+        {
+            "npc": 
+            {
+                "expression": "neutral",
+                "glyphs": "me think you no build good bridge"
+            },
+            "choices": 
+            [
+                {
+                    "text": "I can build your bridges",
+                    "next": "accept"
+                },
+                {
+                    "text": "Leave",
+                    "end": true
+                }
+            ]
+        },
+        "accept": 
+        {
+            "npc": 
+            {
+                "expression": "neutral",
+                "glyphs": "me see"
+            },
+            "choices": 
+            [
+                {
+                    "text": "Leave",
+                    "effects": 
+                    [
+                        {
+                            "type": "startSeries",
+                            "seriesId": "bay-2-adj"
+                        }
+                    ],
+                    "end": true
+                }
+            ]
+        }
+    }
+}

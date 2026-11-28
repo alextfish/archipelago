@@ -1,0 +1,23 @@
+{
+    "id": "bay2Solved",
+    "npcId": "npcBaySeries2",
+    "start": "completed",
+    "nodes": 
+    {
+        "completed": 
+        {
+            "npc": 
+            {
+                "expression": "neutral",
+                "glyphs": "you bridge no bad"
+            },
+            "choices": 
+            [
+                {
+                    "text": "Leave",
+                    "end": true
+                }
+            ]
+        }
+    }
+}

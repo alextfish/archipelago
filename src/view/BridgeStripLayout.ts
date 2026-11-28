@@ -1,4 +1,4 @@
-import { BridgeSpriteFrames } from './BridgeSpriteFrameRegistry';
+import { BridgeSpriteFrames, getBridgeSpriteStyleOffset } from './BridgeSpriteFrameRegistry';
 import { normalizeRenderOrder, orientationForDelta, type Orientation } from './PuzzleRenderer';
 
 export interface BridgeStripSegment {
@@ -27,10 +27,11 @@ export function buildBridgeStripLayout(params: {
     end: { x: number; y: number };
     cellSize: number;
     isDouble: boolean;
+    bridgeStyle?: string;
     useEdges?: boolean;
     gridToWorld: (gridX: number, gridY: number) => { x: number; y: number };
 }): BridgeStripLayout {
-    const { start, end, cellSize, isDouble, useEdges = false, gridToWorld } = params;
+    const { start, end, cellSize, isDouble, bridgeStyle, useEdges = false, gridToWorld } = params;
     const ordered = normalizeRenderOrder(start, end);
     const startGrid = ordered.start;
     const endGrid = ordered.end;
@@ -69,7 +70,9 @@ export function buildBridgeStripLayout(params: {
             return BridgeSpriteFrames.V_BRIDGE_MIDDLE;
         })();
 
-        return isDouble ? baseFrame + BridgeSpriteFrames.DOUBLE_BRIDGE_OFFSET : baseFrame;
+        const doubleOffset = isDouble ? BridgeSpriteFrames.DOUBLE_BRIDGE_OFFSET : 0;
+        const bridgeStyleOffset = getBridgeSpriteStyleOffset(bridgeStyle);
+        return baseFrame + doubleOffset + bridgeStyleOffset;
     };
 
     const segments: BridgeStripSegment[] = [];

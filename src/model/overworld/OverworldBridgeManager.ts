@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
 import type { Bridge } from '@model/puzzle/Bridge';
 import type { OverworldGameState } from './OverworldGameState';
-import { BridgeSpriteFrames } from '@view/BridgeSpriteFrameRegistry';
+import { BridgeSpriteFrames, getBridgeSpriteStyleOffset, normalizeBridgeSpriteStyle, type BridgeSpriteStyle } from '@view/BridgeSpriteFrameRegistry';
 import { buildBridgeStripLayout } from '@view/BridgeStripLayout';
 import { CollisionType } from './CollisionManager';
 
 type EndpointDirection = 'up' | 'left' | 'right' | 'down';
 type EndpointLevel = 0 | 1 | 2;
-type EndpointCombination = Record<EndpointDirection, EndpointLevel>;
+type EndpointCombination = Record<EndpointDirection, EndpointLevel> & { bridgeStyle: BridgeSpriteStyle };
 
 /**
  * Manages rendering of completed puzzle bridges to the overworld tilemap.
@@ -161,7 +161,9 @@ export class OverworldBridgeManager {
                     } else {
                         baseFrame = BridgeSpriteFrames.H_BRIDGE_CENTRE;
                     }
-                    const tileIndex = isDouble ? baseFrame + BridgeSpriteFrames.DOUBLE_BRIDGE_OFFSET : baseFrame;
+                    const tileIndex = baseFrame
+                        + (isDouble ? BridgeSpriteFrames.DOUBLE_BRIDGE_OFFSET : 0)
+                        + getBridgeSpriteStyleOffset(bridge.type.style);
                     const currentCollisionType = this.rememberBakedTileCollision(puzzleId, tileX, tileY);
 
                     if (!useSpritePrototype) {
@@ -460,6 +462,7 @@ export class OverworldBridgeManager {
                 end: bridgeGroup.end,
                 cellSize: tileWidth,
                 isDouble: bridgeGroup.bridges.length >= 2,
+                bridgeStyle: bridgeGroup.bridgeStyle,
                 useEdges: true,
                 gridToWorld: (gridX: number, gridY: number) => ({
                     x: puzzleBounds.x + gridX * tileWidth,
@@ -479,13 +482,14 @@ export class OverworldBridgeManager {
         this.bakedBridgeSprites.set(puzzleId, sprites);
     }
 
-    private groupBridgesForRendering(bridges: Bridge[]): Map<string, { key: string; typeKey: string; start: { x: number; y: number }; end: { x: number; y: number }; bridges: Bridge[] }> {
-        const groups = new Map<string, { key: string; typeKey: string; start: { x: number; y: number }; end: { x: number; y: number }; bridges: Bridge[] }>();
+    private groupBridgesForRendering(bridges: Bridge[]): Map<string, { key: string; typeKey: string; bridgeStyle: string; start: { x: number; y: number }; end: { x: number; y: number }; bridges: Bridge[] }> {
+        const groups = new Map<string, { key: string; typeKey: string; bridgeStyle: string; start: { x: number; y: number }; end: { x: number; y: number }; bridges: Bridge[] }>();
 
         for (const bridge of bridges) {
             if (!bridge.start || !bridge.end) continue;
             const ordered = this.normaliseBridgeEndpoints(bridge.start, bridge.end);
-            const key = `${ordered.start.x},${ordered.start.y}:${ordered.end.x},${ordered.end.y}`;
+            const bridgeStyle = bridge.type.style ?? 'wooden';
+            const key = `${ordered.start.x},${ordered.start.y}:${ordered.end.x},${ordered.end.y}:${bridgeStyle}`;
             const existing = groups.get(key);
             if (existing) {
                 existing.bridges.push(bridge);
@@ -493,6 +497,7 @@ export class OverworldBridgeManager {
                 groups.set(key, {
                     key,
                     typeKey: this.bridgeTypeKey(bridge),
+                    bridgeStyle,
                     start: ordered.start,
                     end: ordered.end,
                     bridges: [bridge],
@@ -522,7 +527,7 @@ export class OverworldBridgeManager {
     }
 
     private bridgeTypeKey(bridge: Bridge): string {
-        return bridge.type.id;
+        return `${bridge.type.id}:${normalizeBridgeSpriteStyle(bridge.type.style)}`;
     }
 
     private bridgeStripCacheKey(typeKey: string, layout: ReturnType<typeof buildBridgeStripLayout>, cellSize: number): string {
@@ -566,12 +571,14 @@ export class OverworldBridgeManager {
         const context = canvasTexture.context;
         context.clearRect(0, 0, layout.width, layout.height);
 
+        const cosAngle = Math.cos(layout.angle);
+        const sinAngle = Math.sin(layout.angle);
         for (const segment of layout.segments) {
             const frame = sourceTexture.get(segment.frame);
             if (!frame?.source?.image) continue;
 
-            const rotatedX = segment.x * Math.cos(layout.angle) - segment.y * Math.sin(layout.angle);
-            const rotatedY = segment.x * Math.sin(layout.angle) + segment.y * Math.cos(layout.angle);
+            const rotatedX = segment.x * cosAngle - segment.y * sinAngle;
+            const rotatedY = segment.x * sinAngle + segment.y * cosAngle;
             const drawX = layout.width / 2 + rotatedX - cellSize / 2;
             const drawY = layout.height / 2 + rotatedY - cellSize / 2;
 
@@ -625,11 +632,17 @@ export class OverworldBridgeManager {
         const tileHeight = this.tiledMapData.tileheight as number;
         const endpoints = new Map<string, EndpointCombination>();
 
-        const recordEndpoint = (tileX: number, tileY: number, direction: EndpointDirection, endpointLevel: EndpointLevel): void => {
+        const recordEndpoint = (
+            tileX: number,
+            tileY: number,
+            direction: EndpointDirection,
+            endpointLevel: EndpointLevel,
+            bridgeStyle: BridgeSpriteStyle
+        ): void => {
             const key = `${tileX},${tileY}`;
             let combo = endpoints.get(key);
             if (!combo) {
-                combo = { up: 0, left: 0, right: 0, down: 0 };
+                combo = { up: 0, left: 0, right: 0, down: 0, bridgeStyle };
                 endpoints.set(key, combo);
             }
             combo[direction] = Math.max(combo[direction], endpointLevel) as EndpointLevel;
@@ -640,6 +653,7 @@ export class OverworldBridgeManager {
 
             const pairKey = this.islandPairKey(bridge);
             const level: EndpointLevel = (bridgeCountPerPair.get(pairKey) ?? 1) > 1 ? 2 : 1;
+            const bridgeStyle = normalizeBridgeSpriteStyle(bridge.type.style);
 
             const startTileX = Math.floor((puzzleBounds.x + bridge.start.x * tileWidth) / tileWidth);
             const startTileY = Math.floor((puzzleBounds.y + bridge.start.y * tileHeight) / tileHeight);
@@ -649,19 +663,19 @@ export class OverworldBridgeManager {
             const isHorizontal = bridge.start.y === bridge.end.y;
             if (isHorizontal) {
                 if (bridge.start.x <= bridge.end.x) {
-                    recordEndpoint(startTileX, startTileY, 'right', level);
-                    recordEndpoint(endTileX, endTileY, 'left', level);
+                    recordEndpoint(startTileX, startTileY, 'right', level, bridgeStyle);
+                    recordEndpoint(endTileX, endTileY, 'left', level, bridgeStyle);
                 } else {
-                    recordEndpoint(startTileX, startTileY, 'left', level);
-                    recordEndpoint(endTileX, endTileY, 'right', level);
+                    recordEndpoint(startTileX, startTileY, 'left', level, bridgeStyle);
+                    recordEndpoint(endTileX, endTileY, 'right', level, bridgeStyle);
                 }
             } else {
                 if (bridge.start.y <= bridge.end.y) {
-                    recordEndpoint(startTileX, startTileY, 'down', level);
-                    recordEndpoint(endTileX, endTileY, 'up', level);
+                    recordEndpoint(startTileX, startTileY, 'down', level, bridgeStyle);
+                    recordEndpoint(endTileX, endTileY, 'up', level, bridgeStyle);
                 } else {
-                    recordEndpoint(startTileX, startTileY, 'up', level);
-                    recordEndpoint(endTileX, endTileY, 'down', level);
+                    recordEndpoint(startTileX, startTileY, 'up', level, bridgeStyle);
+                    recordEndpoint(endTileX, endTileY, 'down', level, bridgeStyle);
                 }
             }
         }
@@ -724,7 +738,7 @@ export class OverworldBridgeManager {
             const level = combination[direction];
             if (level === 0) continue;
 
-            const frameIndex = this.endpointFrameForDirection(direction, level);
+            const frameIndex = this.endpointFrameForDirection(direction, level, combination.bridgeStyle);
             const frame = sourceTexture.get(frameIndex);
             if (!frame?.source?.image) continue;
 
@@ -745,7 +759,7 @@ export class OverworldBridgeManager {
         return textureKey;
     }
 
-    private endpointFrameForDirection(direction: EndpointDirection, level: EndpointLevel): number {
+    private endpointFrameForDirection(direction: EndpointDirection, level: EndpointLevel, style: BridgeSpriteStyle): number {
         let frame: number;
         switch (direction) {
             case 'up':
@@ -763,15 +777,19 @@ export class OverworldBridgeManager {
             default:
                 throw new Error(`Unsupported endpoint direction: ${String(direction)}`);
         }
-        return level === 2 ? frame + BridgeSpriteFrames.DOUBLE_BRIDGE_OFFSET : frame;
+        return frame
+            + (level === 2 ? BridgeSpriteFrames.DOUBLE_BRIDGE_OFFSET : 0)
+            + getBridgeSpriteStyleOffset(style);
     }
 
     private destroyEndpointSprites(puzzleId: string): void {
         const sprites = this.bakedEndpointSprites.get(puzzleId);
         if (!sprites || sprites.length === 0) return;
         for (const sprite of sprites) {
-            if (sprite) {
+            if (sprite.destroy) {
                 sprite.destroy();
+            } else {
+                console.warn('OverworldBridgeManager: Endpoint sprite does not have destroy method', sprite);
             }
         }
         this.bakedEndpointSprites.delete(puzzleId);
@@ -781,16 +799,13 @@ export class OverworldBridgeManager {
         const sprites = this.bakedBridgeSprites.get(puzzleId);
         if (!sprites || sprites.length === 0) return;
         for (const sprite of sprites) {
-            if (sprite) {
+            if (sprite.destroy) {
                 sprite.destroy();
+            } else {
+                console.warn('OverworldBridgeManager: Bridge sprite does not have destroy method', sprite);
             }
         }
         this.bakedBridgeSprites.delete(puzzleId);
-    }
-
-    private hasEndpointCompositeSupport(): boolean {
-        const scene = this.bridgesLayer.scene;
-        return !!scene?.textures?.exists(OverworldBridgeManager.BRIDGE_TEXTURE_KEY);
     }
 
     private hasBakedSpriteStripSupport(): boolean {
@@ -798,7 +813,17 @@ export class OverworldBridgeManager {
         return !!scene?.add && !!scene?.textures?.exists(OverworldBridgeManager.BRIDGE_TEXTURE_KEY);
     }
 
+    private hasEndpointCompositeSupport(): boolean {
+        const scene = this.bridgesLayer.scene;
+        return !!scene?.add && !!scene?.textures?.exists(OverworldBridgeManager.BRIDGE_TEXTURE_KEY);
+    }
+
     private encodeEndpointCombination(combination: EndpointCombination): string {
-        return `u${combination.up}l${combination.left}r${combination.right}d${combination.down}`;
+        let encoded = 0;
+        for (const direction of OverworldBridgeManager.ENDPOINT_LAYER_ORDER) {
+            encoded <<= 2;
+            encoded |= combination[direction];
+        }
+        return `${combination.bridgeStyle}-${encoded.toString(36)}`;
     }
 }

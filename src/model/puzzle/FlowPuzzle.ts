@@ -1,4 +1,5 @@
-import { BridgePuzzle, type PuzzleSpec } from "@model/puzzle/BridgePuzzle";
+import { BridgePuzzle, type BridgeTypeSpec, type PuzzleSpec } from "@model/puzzle/BridgePuzzle";
+import type { Bridge } from "@model/puzzle/Bridge";
 import type { FlowPuzzleSpec, FlowSquareSpec, GridKey, WaterChangeWaves } from "./FlowTypes";
 import { gridKey, parseGridKey } from "./FlowTypes";
 import { ConnectivityManager } from "@model/ConnectivityManager";
@@ -29,7 +30,10 @@ export class FlowPuzzle extends BridgePuzzle {
       size: spec.size,
       islands: spec.islands,
       blockedTiles: spec.blockedTiles,
-      bridgeTypes: spec.bridgeTypes,
+      bridgeTypes: spec.bridgeTypes.map(bridgeType => ({
+        ...bridgeType,
+        style: 'flow-dam',
+      })),
       constraints: spec.constraints,
       maxNumBridges: spec.maxNumBridges
     };
@@ -381,5 +385,13 @@ export class FlowPuzzle extends BridgePuzzle {
       getFlowSquare: (x, y) => this.getFlowSquare(x, y),
       placedBridges: this.placedBridges
     });
+  }
+
+  override addRuntimeBridge(
+    start: { x: number; y: number },
+    end: { x: number; y: number },
+    typeSpec: BridgeTypeSpec,
+  ): Bridge {
+    return super.addRuntimeBridge(start, end, { ...typeSpec, style: 'flow-dam' });
   }
 }

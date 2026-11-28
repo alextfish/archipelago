@@ -7,7 +7,7 @@ import type { Point } from '@model/puzzle/Point';
 import type { Bridge } from '@model/puzzle/Bridge';
 import { GridToWorldMapper } from './GridToWorldMapper';
 import { normalizeRenderOrder } from './PuzzleRenderer';
-import { BridgeSpriteFrames, BridgeVisualConstants } from './BridgeSpriteFrameRegistry';
+import { BridgeSpriteFrames, BridgeVisualConstants, normalizeBridgeSpriteStyle, type BridgeSpriteStyle } from './BridgeSpriteFrameRegistry';
 import { buildBridgeStripLayout } from './BridgeStripLayout';
 import { ConstraintFeedbackDisplay } from './ConstraintFeedbackDisplay';
 import { LanguageGlyphRegistry } from '@model/conversation/LanguageGlyphRegistry';
@@ -61,6 +61,7 @@ export abstract class BasePuzzleRenderer implements PuzzleRenderer, IPuzzleView 
     protected feedbackDisplay: ConstraintFeedbackDisplay | null = null;
     protected glyphRegistry: LanguageGlyphRegistry = new LanguageGlyphRegistry();
     protected glyphTracker: ActiveGlyphTracker | null = null;
+    protected bridgeSpriteStyle: BridgeSpriteStyle = 'wooden';
 
     constructor(
         scene: Phaser.Scene,
@@ -169,6 +170,7 @@ export abstract class BasePuzzleRenderer implements PuzzleRenderer, IPuzzleView 
     // -------------------------------------------------------------------------
 
     updateFromPuzzle(puzzle: BridgePuzzle): void {
+        this.syncBridgeSpriteStyle(puzzle);
         this.destroyBridges();
         if (this.previewGraphics) {
             this.previewGraphics.destroy();
@@ -178,21 +180,22 @@ export abstract class BasePuzzleRenderer implements PuzzleRenderer, IPuzzleView 
         // Group placed bridges by normalised start/end so that two bridges on
         // the same island-pair are rendered as a single container with double
         // bridge frames.
-        const bridgeGroups: Map<string, { start: { x: number; y: number }, end: { x: number; y: number }, ids: string[] }> = new Map();
+        const bridgeGroups: Map<string, { start: { x: number; y: number }, end: { x: number; y: number }, ids: string[], bridgeStyle: string }> = new Map();
         for (const bridge of puzzle.placedBridges) {
             if (!bridge.start || !bridge.end) continue;
             const ordered = normalizeRenderOrder(bridge.start, bridge.end);
-            const key = `${ordered.start.x},${ordered.start.y}:${ordered.end.x},${ordered.end.y}`;
+            const bridgeStyle = bridge.type.style ?? 'wooden';
+            const key = `${ordered.start.x},${ordered.start.y}:${ordered.end.x},${ordered.end.y}:${bridgeStyle}`;
             const existing = bridgeGroups.get(key);
             if (existing) {
                 existing.ids.push(bridge.id);
             } else {
-                bridgeGroups.set(key, { start: ordered.start, end: ordered.end, ids: [bridge.id] });
+                bridgeGroups.set(key, { start: ordered.start, end: ordered.end, ids: [bridge.id], bridgeStyle });
             }
         }
 
         for (const g of bridgeGroups.values()) {
-            this.renderTiledBridge({ start: g.start, end: g.end, target: 'placed', useEdges: true, bridgeIds: g.ids });
+            this.renderTiledBridge({ start: g.start, end: g.end, target: 'placed', useEdges: true, bridgeIds: g.ids, bridgeStyle: g.bridgeStyle });
         }
 
         this.updateStrutBridgeNPCs(puzzle);
@@ -213,6 +216,7 @@ export abstract class BasePuzzleRenderer implements PuzzleRenderer, IPuzzleView 
                 useEdges: true,
                 tint,
                 bridgeIds: isDouble ? ['preview-a', 'preview-b'] : undefined,
+                bridgeStyle: bridge.type.style,
             });
         } else {
             // Half-placed bridge: show a single unfinished tile at the start island
@@ -313,6 +317,7 @@ export abstract class BasePuzzleRenderer implements PuzzleRenderer, IPuzzleView 
             end,
             target: 'flash',
             useEdges: false,
+            bridgeStyle: this.bridgeSpriteStyle,
             tint: 0xff0000,
             temporaryDuration: 300,
         });
@@ -463,10 +468,11 @@ export abstract class BasePuzzleRenderer implements PuzzleRenderer, IPuzzleView 
         useEdges?: boolean;
         alpha?: number;
         tint?: number;
+        bridgeStyle?: string;
         temporaryDuration?: number;
         singleUnfinished?: boolean;
     }): void {
-        const { start, end, target, bridgeId, bridgeIds, useEdges = false, alpha, tint, temporaryDuration, singleUnfinished } = opts;
+        const { start, end, target, bridgeId, bridgeIds, useEdges = false, alpha, tint, bridgeStyle, temporaryDuration, singleUnfinished } = opts;
 
         // Clear existing containers for preview/flash before creating new ones
         if (target === 'preview' && this.previewGraphics) {
@@ -503,6 +509,7 @@ export abstract class BasePuzzleRenderer implements PuzzleRenderer, IPuzzleView 
             end,
             cellSize,
             isDouble: (bridgeIds && bridgeIds.length >= 2) || false,
+            bridgeStyle,
             useEdges,
             gridToWorld: (gridX: number, gridY: number) => this.gridMapper.gridToWorld(gridX, gridY),
         });
@@ -614,5 +621,10 @@ export abstract class BasePuzzleRenderer implements PuzzleRenderer, IPuzzleView 
             const emitId = ids.length ? ids[ids.length - 1] : opts.bridgeId;
             this.scene.events.emit('bridge-clicked', emitId);
         });
+    }
+
+    protected syncBridgeSpriteStyle(puzzle: BridgePuzzle): void {
+        const firstBridgeType = puzzle.getAvailableBridgeTypes()[0];
+        this.bridgeSpriteStyle = normalizeBridgeSpriteStyle(firstBridgeType?.style);
     }
 }
