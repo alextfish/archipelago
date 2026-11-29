@@ -104,6 +104,10 @@ export class FlowWaterVisualManager {
                 for (const ld of waterLayerData) {
                     const tile = ld.tilemapLayer?.getTileAt(tileX, tileY);
                     if (tile) {
+                        if (!this.shouldHideDryWaterTile(tile.index)) {
+                            // Keep decorative/static water (e.g. sea background) visible even when dry.
+                            break;
+                        }
                         this.waterTileGidCache.set(key, { gid: tile.index, layerName: ld.name });
                         ld.tilemapLayer!.removeTileAt(tileX, tileY);
                         break;
@@ -187,5 +191,18 @@ export class FlowWaterVisualManager {
         return this.map.layers.filter(
             layer => TiledLayerUtils.getLayerSuffix(layer.name) === suffix
         );
+    }
+
+    /**
+     * Return true when a water tile should be visually removed while dry.
+     *
+     * Directional/source flow tiles are dynamic and should dry/restore.
+     * Decorative sea/background water (no flow/source metadata) should remain visible.
+     */
+    private shouldHideDryWaterTile(gid: number): boolean {
+        const props = TiledLayerUtils.getTileProperties(this.tiledMapData?.tilesets ?? [], gid);
+        const hasFlowDirection = !!props.flowNorth || !!props.flowSouth || !!props.flowEast || !!props.flowWest;
+        const isSource = !!props.source;
+        return hasFlowDirection || isSource;
     }
 }
