@@ -2,23 +2,37 @@ import { describe, it, expect } from 'vitest';
 import {
   BridgeSpriteFrames,
   BridgeVisualConstants,
-  getBridgeSegmentFrame
+  getBridgeSegmentFrame,
+  getBridgeSpriteStyleOffset,
+  normalizeBridgeSpriteStyle
 } from '@view/BridgeSpriteFrameRegistry';
 
 describe('BridgeSpriteFrameRegistry', () => {
   describe('BridgeSpriteFrames', () => {
     it('should have correct frame indices', () => {
       expect(BridgeSpriteFrames.FRAME_ISLAND).toBe(36);
-      expect(BridgeSpriteFrames.H_BRIDGE_LEFT).toBe(55);
-      expect(BridgeSpriteFrames.H_BRIDGE_CENTRE).toBe(56);
-      expect(BridgeSpriteFrames.H_BRIDGE_RIGHT).toBe(57);
-      expect(BridgeSpriteFrames.V_BRIDGE_BOTTOM).toBe(58);
-      expect(BridgeSpriteFrames.V_BRIDGE_MIDDLE).toBe(59);
-      expect(BridgeSpriteFrames.V_BRIDGE_TOP).toBe(60);
+      expect(BridgeSpriteFrames.H_BRIDGE_LEFT).toBe(0);
+      expect(BridgeSpriteFrames.H_BRIDGE_CENTRE).toBe(1);
+      expect(BridgeSpriteFrames.H_BRIDGE_RIGHT).toBe(2);
+      expect(BridgeSpriteFrames.V_BRIDGE_BOTTOM).toBe(3);
+      expect(BridgeSpriteFrames.V_BRIDGE_MIDDLE).toBe(4);
+      expect(BridgeSpriteFrames.V_BRIDGE_TOP).toBe(5);
+      expect(BridgeSpriteFrames.FLOW_DAM_BRIDGE_OFFSET).toBe(0);
+      expect(BridgeSpriteFrames.WOODEN_BRIDGE_OFFSET).toBe(55);
       expect(BridgeSpriteFrames.UNFINISHED_BRIDGE).toBe(61);
       expect(BridgeSpriteFrames.H_BRIDGE_SINGLE).toBe(62);
       expect(BridgeSpriteFrames.V_BRIDGE_SINGLE).toBe(63);
       expect(BridgeSpriteFrames.DOUBLE_BRIDGE_OFFSET).toBe(11);
+    });
+
+    it('should normalise and resolve bridge sprite styles', () => {
+      expect(normalizeBridgeSpriteStyle('flow-dam')).toBe('flow-dam');
+      expect(normalizeBridgeSpriteStyle('wooden')).toBe('wooden');
+      expect(normalizeBridgeSpriteStyle(undefined)).toBe('wooden');
+      expect(normalizeBridgeSpriteStyle('unknown')).toBe('wooden');
+      expect(getBridgeSpriteStyleOffset('flow-dam')).toBe(0);
+      expect(getBridgeSpriteStyleOffset('wooden')).toBe(55);
+      expect(getBridgeSpriteStyleOffset(undefined)).toBe(55);
     });
   });
 
