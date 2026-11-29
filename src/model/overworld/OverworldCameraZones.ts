@@ -79,7 +79,7 @@ export class OverworldCameraZones {
                     continue;
                 }
 
-                if (objectName === 'zoom') {
+                if (objectName === 'zoom' || objectName.startsWith('zoom')) {
                     const bounds = OverworldCameraZones.getBounds(object);
                     const zoom = OverworldCameraZones.getNumberProperty(object, 'zoom');
                     if (!bounds || zoom === null || zoom <= 0) {

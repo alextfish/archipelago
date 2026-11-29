@@ -84,6 +84,40 @@ describe('OverworldWaterPaddingGenerator', () => {
         expect(mapData.height).toBe(3);
     });
 
+    it('fills collision layer padding border with blocking tiles', () => {
+        const mapData: any = {
+            width: 2,
+            height: 2,
+            tilewidth: 32,
+            tileheight: 32,
+            layers: [
+                {
+                    id: 1,
+                    name: 'Beach/collision',
+                    type: 'tilelayer',
+                    width: 2,
+                    height: 2,
+                    data: [0, 5, 0, 0],
+                },
+            ],
+        };
+
+        const changed = OverworldWaterPaddingGenerator.apply(mapData, {
+            paddingTiles: 1,
+            waterTileIDs: [9],
+        });
+
+        expect(changed).toBe(true);
+        const collisionLayer = mapData.layers.find((l: any) => l.name === 'Beach/collision');
+        expect(collisionLayer).toBeDefined();
+        expect(collisionLayer.data).toEqual([
+            5, 5, 5, 5,
+            5, 0, 5, 5,
+            5, 0, 0, 5,
+            5, 5, 5, 5,
+        ]);
+    });
+
     it('does not re-apply when map is already marked as padded', () => {
         const mapData: any = {
             width: 10,

@@ -29,17 +29,35 @@ export const TOP_BUTTON_Y = 12;
 /** Width allowance for each top-left HUD button. */
 export const TOP_BUTTON_WIDTH = 40;
 
+export interface OverworldDevTileEntry {
+    readonly layerName: string;
+    readonly gid: number;
+}
+
+export interface OverworldDevDebugInfo {
+    readonly worldX: number;
+    readonly worldY: number;
+    readonly tileX: number;
+    readonly tileY: number;
+    readonly cameraZoom: number;
+    readonly nonZeroEntries: readonly OverworldDevTileEntry[];
+}
+
 export class OverworldHUDScene extends Phaser.Scene {
     private playerStartManager: PlayerStartManager | null = null;
     private warpCallback: ((start: PlayerStartPosition) => void) | null = null;
     private getDisplayItems: (() => PlayerOverworldDisplayItem[]) | null = null;
     private resetCallback: (() => void) | null = null;
+    private getDevDebugInfo: (() => OverworldDevDebugInfo | null) | null = null;
 
     private warpDialog: Phaser.GameObjects.Container | null = null;
     private dialogOpen: boolean = false;
     private warpButton: Phaser.GameObjects.Text | null = null;
     private resetButton: Phaser.GameObjects.Text | null = null;
-    private playerLayerText: Phaser.GameObjects.Text | null = null;
+    private devInfoButton: Phaser.GameObjects.Text | null = null;
+    private playerLayer: 'upper' | 'lower' | 'stairs' = 'upper';
+    private devInfoText: Phaser.GameObjects.Text | null = null;
+    private devInfoVisible: boolean = false;
     private transitionOverlay: Phaser.GameObjects.Rectangle | null = null;
 
     private jewelHUDElements: Map<string, {
@@ -60,11 +78,13 @@ export class OverworldHUDScene extends Phaser.Scene {
         warpCallback: (start: PlayerStartPosition) => void,
         getDisplayItems: () => PlayerOverworldDisplayItem[],
         resetCallback: () => void,
+        getDevDebugInfo?: () => OverworldDevDebugInfo | null,
     ): void {
         this.playerStartManager = playerStartManager;
         this.warpCallback = warpCallback;
         this.getDisplayItems = getDisplayItems;
         this.resetCallback = resetCallback;
+        this.getDevDebugInfo = getDevDebugInfo ?? null;
     }
 
     create(): void {
@@ -109,13 +129,27 @@ export class OverworldHUDScene extends Phaser.Scene {
                 this.resetCallback?.();
             });
 
-            this.playerLayerText = this.add.text(BOOK_ICON_X, TOP_BUTTON_Y + 36, 'layer: upper', {
-                fontSize: '14px',
-                color: '#bfe8ff',
-                backgroundColor: '#102030',
-                padding: { x: 6, y: 3 },
+            this.devInfoButton = this.add.text(BOOK_ICON_X + BOOK_ICON_WIDTH + TOP_BUTTON_WIDTH * 2, TOP_BUTTON_Y, 'ℹ', { fontSize: '28px' });
+            this.devInfoButton.setDepth(200);
+            this.devInfoButton.setInteractive({ useHandCursor: true });
+            this.devInfoButton.on('pointerdown', () => {
+                this.devInfoVisible = !this.devInfoVisible;
+                this.devInfoText?.setVisible(this.devInfoVisible);
+                if (this.devInfoVisible) {
+                    this.refreshDevInfoText();
+                }
             });
-            this.playerLayerText.setDepth(200);
+
+            this.devInfoText = this.add.text(BOOK_ICON_X, TOP_BUTTON_Y + 58, '', {
+                fontFamily: 'monospace',
+                fontSize: '12px',
+                color: '#eaf2ff',
+                backgroundColor: '#0f1d33',
+                padding: { x: 8, y: 6 },
+                lineSpacing: 2,
+            });
+            this.devInfoText.setDepth(200);
+            this.devInfoText.setVisible(false);
         }
 
         this.transitionOverlay = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0x000000, 1);
@@ -125,6 +159,12 @@ export class OverworldHUDScene extends Phaser.Scene {
         this.transitionOverlay.setVisible(false);
         this.transitionOverlay.setAlpha(0);
         this.transitionOverlay.setInteractive();
+    }
+
+    update(): void {
+        if (!Environment.isDevelopment()) return;
+        if (!this.devInfoVisible) return;
+        this.refreshDevInfoText();
     }
 
     // -------------------------------------------------------------------------
@@ -214,7 +254,38 @@ export class OverworldHUDScene extends Phaser.Scene {
     }
 
     setPlayerLayerDisplay(layer: 'upper' | 'lower' | 'stairs'): void {
-        this.playerLayerText?.setText(`layer: ${layer}`);
+        this.playerLayer = layer;
+        if (this.devInfoVisible) {
+            this.refreshDevInfoText();
+        }
+    }
+
+    private refreshDevInfoText(): void {
+        const info = this.getDevDebugInfo?.() ?? null;
+        if (!this.devInfoText) return;
+
+        if (!info) {
+            this.devInfoText.setText('debug: unavailable');
+            return;
+        }
+
+        const lines: string[] = [
+            `x=${info.worldX.toFixed(1)} y=${info.worldY.toFixed(1)}`,
+            `tile=(${info.tileX},${info.tileY})`,
+            `zoom: ${info.cameraZoom.toFixed(3)}`,
+            `layer: ${this.playerLayer}`,
+        ];
+
+        if (info.nonZeroEntries.length === 0) {
+            lines.push('non-zero tiles: none');
+        } else {
+            lines.push('non-zero tiles:');
+            for (const entry of info.nonZeroEntries) {
+                lines.push(`  ${entry.layerName}: ${entry.gid}`);
+            }
+        }
+
+        this.devInfoText.setText(lines.join('\n'));
     }
 
     async fadeOutToBlack(durationMs: number): Promise<void> {

@@ -201,6 +201,7 @@ describe('PlayerController', () => {
             expect(mockPlayer.x).toBe(initialX);
             expect(mockPlayer.y).toBe(initialY);
         });
+
     });
 
     describe('setEnabled', () => {

@@ -25,7 +25,7 @@ import type { ConversationScene } from '@view/scenes/ConversationScene';
 import { loadNPCSprites } from '@view/NPCSpriteHelper';
 import type { PlayerStartPosition } from '@model/overworld/PlayerStartManager';
 import { SceneTransitionCoordinator } from '@view/SceneTransitionCoordinator';
-import { OverworldHUDScene } from '@view/scenes/OverworldHUDScene';
+import { OverworldHUDScene, type OverworldDevDebugInfo, type OverworldDevTileEntry } from '@view/scenes/OverworldHUDScene';
 import { FlowWaterVisualManager } from '@view/FlowWaterVisualManager';
 import { queueDoorSpriteAssets } from '@view/DoorAssetLoader';
 import { PortalManager } from '@view/PortalManager';
@@ -871,8 +871,70 @@ export class OverworldScene extends ExplorationMapScene {
         (start) => this.warpToStart(start),
         () => this.gameState.getOverworldDisplayItems(),
         () => this.resetSavedStateAndReload(),
+        () => this.getDevDebugInfo(),
       );
     }
+  }
+
+  private getDevDebugInfo(): OverworldDevDebugInfo | null {
+    if (!this.player || !this.tiledMapData) {
+      return null;
+    }
+
+    const tileX = Math.floor(this.player.x / (this.tiledMapData.tilewidth ?? 32));
+    const tileY = Math.floor(this.player.y / (this.tiledMapData.tileheight ?? 32));
+    const mapWidth = this.tiledMapData.width ?? 0;
+    const mapHeight = this.tiledMapData.height ?? 0;
+
+    if (tileX < 0 || tileY < 0 || tileX >= mapWidth || tileY >= mapHeight) {
+      return {
+        worldX: this.player.x,
+        worldY: this.player.y,
+        tileX,
+        tileY,
+        cameraZoom: this.cameras.main.zoom,
+        nonZeroEntries: [],
+      };
+    }
+
+    const entries: OverworldDevTileEntry[] = [];
+    const targetIndex = tileY * mapWidth + tileX;
+
+    const scanLayers = (layers: any[], parentPath: string = ''): void => {
+      for (const layer of layers) {
+        const layerPath = parentPath ? `${parentPath}/${layer.name}` : layer.name;
+        if (layer.type === 'group' && Array.isArray(layer.layers)) {
+          scanLayers(layer.layers, layerPath);
+          continue;
+        }
+
+        if (layer.type !== 'tilelayer') {
+          continue;
+        }
+
+        const tileData: number[] = Array.isArray(layer.data)
+          ? layer.data
+          : Array.isArray(layer?.data?.data)
+            ? layer.data.data
+            : [];
+
+        const gid = tileData[targetIndex] ?? 0;
+        if (gid !== 0) {
+          entries.push({ layerName: layerPath, gid });
+        }
+      }
+    };
+
+    scanLayers(this.tiledMapData.layers ?? []);
+
+    return {
+      worldX: this.player.x,
+      worldY: this.player.y,
+      tileX,
+      tileY,
+      cameraZoom: this.cameras.main.zoom,
+      nonZeroEntries: entries,
+    };
   }
 
   private resetSavedStateAndReload(): void {

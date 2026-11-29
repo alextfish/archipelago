@@ -6,6 +6,32 @@ function property(name: string, value: unknown): { name: string; value: unknown 
 }
 
 describe('OverworldCameraZones', () => {
+    it('treats zoom-prefixed object names (e.g. zoom4) as zoom zones', () => {
+        const zones = OverworldCameraZones.fromTiledLayers([
+            {
+                name: 'camera',
+                type: 'objectgroup',
+                objects: [
+                    {
+                        id: 1,
+                        name: 'zoom4',
+                        x: 0,
+                        y: 0,
+                        width: 200,
+                        height: 200,
+                        properties: [property('zoom', 4), property('priority', 2)]
+                    }
+                ]
+            }
+        ]);
+
+        const target = zones.resolveAt(100, 100, 2);
+
+        expect(target.mode).toBe('follow');
+        expect(target.followZoom).toBe(4);
+        expect(target.zoomZone?.zoom).toBe(4);
+    });
+
     it('resolves the highest-priority scope and ignores zoom rectangles while scoped', () => {
         const zones = OverworldCameraZones.fromTiledLayers([
             {

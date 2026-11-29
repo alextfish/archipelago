@@ -142,6 +142,11 @@ export class OverworldWaterPaddingGenerator {
                     }
                 }
 
+                if (this.getLayerSuffix(String(layer.name ?? '')) === 'collision') {
+                    const borderCollisionGID = this.selectBlockingCollisionGID(sourceData);
+                    this.fillPaddedBorder(paddedData, newWidth, newHeight, paddingTiles, borderCollisionGID);
+                }
+
                 if (Array.isArray(layer.data)) {
                     layer.data = paddedData;
                 } else if (layer?.data && typeof layer.data === 'object') {
@@ -240,6 +245,41 @@ export class OverworldWaterPaddingGenerator {
 
         scan(mapData.layers ?? []);
         return maxID + 1;
+    }
+
+    private static getLayerSuffix(layerName: string): string {
+        const slashIndex = layerName.lastIndexOf('/');
+        return slashIndex >= 0 ? layerName.substring(slashIndex + 1) : layerName;
+    }
+
+    private static selectBlockingCollisionGID(sourceData: number[]): number {
+        // const existingBlockingGID = sourceData.find((gid) => typeof gid === 'number' && gid > 0);
+        //return existingBlockingGID ?? 1;
+        return 6; // Known water collision tile
+    }
+
+    private static fillPaddedBorder(
+        targetData: number[],
+        width: number,
+        height: number,
+        paddingTiles: number,
+        borderGID: number,
+    ): void {
+        const innerMinX = paddingTiles;
+        const innerMinY = paddingTiles;
+        const innerMaxX = width - paddingTiles;
+        const innerMaxY = height - paddingTiles;
+
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const insideInnerX = x >= innerMinX && x < innerMaxX;
+                const insideInnerY = y >= innerMinY && y < innerMaxY;
+                if (insideInnerX && insideInnerY) {
+                    continue;
+                }
+                targetData[y * width + x] = borderGID;
+            }
+        }
     }
 
     private static getMapProperty(mapData: any, propertyName: string): unknown {
