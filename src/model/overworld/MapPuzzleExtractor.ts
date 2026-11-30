@@ -1092,6 +1092,21 @@ export class MapPuzzleExtractor {
                     }
                 }
 
+                // num_adjacent is shorthand for one IslandPassingBridgeCountConstraint
+                // in adjacent mode; normalise to num_passing (+ implicit direction).
+                if (hasProp('num_adjacent') && !hasProp('num_passing')) {
+                    const numAdjacent = parseInt(props.num_adjacent);
+                    if (!isNaN(numAdjacent)) {
+                        constraints.push(`num_passing=${numAdjacent}`);
+                        console.log(`Applied num_adjacent=${numAdjacent} as num_passing=${numAdjacent} to island ${island.id}`);
+
+                        if (!hasProp('direction')) {
+                            constraints.push('direction=adjacent');
+                            console.log(`Applied implicit direction=adjacent for num_adjacent on island ${island.id}`);
+                        }
+                    }
+                }
+
                 if (hasProp('direction')) {
                     constraints.push(`direction=${props.direction}`);
                     console.log(`Applied direction=${props.direction} constraint to island ${island.id}`);

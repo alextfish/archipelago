@@ -25,4 +25,5 @@ export function queueDoorSpriteAssets(scene: Phaser.Scene): void {
     queueSpritesheet('forestDoorVOpening', 'resources/sprites/forestDoorVOpening.png', 32, 64);
     queueSpritesheet('terrains-door-tiles', 'resources/tilesets/terrains.png', 32, 32);
     queueSpritesheet('cavewalls-door-tiles', 'resources/tilesets/CaveWalls.png', 32, 32);
+    queueSpritesheet('ships', 'resources/tilesets/ships.png', 32, 32);
 }

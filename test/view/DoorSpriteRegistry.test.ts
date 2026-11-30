@@ -23,6 +23,20 @@ describe('DoorSpriteRegistry', () => {
         expect(getDoorSpriteFrame('doorHClosed', false)).toBe(31);
     });
 
+    it('maps shipDoorClosed to ships.png frames 9 and 11', () => {
+        const mapping = getDoorSpriteMapping('shipDoorClosed');
+
+        expect(mapping).not.toBeNull();
+        expect(mapping!.textureKey).toBe('ships');
+        expect(mapping!.closedFrame).toBe(9);
+        expect(mapping!.openFrame).toBe(11);
+    });
+
+    it('returns the correct frames for locked and unlocked ship doors', () => {
+        expect(getDoorSpriteFrame('shipDoorClosed', true)).toBe(9);
+        expect(getDoorSpriteFrame('shipDoorClosed', false)).toBe(11);
+    });
+
     it('defines cave multi-tile passability masks with blocked wall edges', () => {
         const mapping = getDoorSpriteMapping('caveDoorClosed');
         expect(mapping).not.toBeNull();

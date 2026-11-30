@@ -86,6 +86,46 @@ export const DoorSpriteRegistry: Record<string, DoorSpriteMapping> = {
         frameCount: 6,
         animationStartFrame: 0
     },
+    'shipDoorHClosed': {
+        textureKey: 'ships',
+        closedFrame: 9,
+        openFrame: 11,
+        animationKey: 'shipDoorHOpening',
+        frameWidth: 32,
+        frameHeight: 32,
+        frameCount: 0,
+        animationStartFrame: 0
+    },
+    'shipDoorHOpen': {
+        textureKey: 'ships',
+        closedFrame: 9,
+        openFrame: 11,
+        animationKey: 'shipDoorHOpening',
+        frameWidth: 32,
+        frameHeight: 32,
+        frameCount: 0,
+        animationStartFrame: 0
+    },
+    'shipDoorClosed': {
+        textureKey: 'ships',
+        closedFrame: 9,
+        openFrame: 11,
+        animationKey: 'shipDoorHOpening',
+        frameWidth: 32,
+        frameHeight: 32,
+        frameCount: 0,
+        animationStartFrame: 0
+    },
+    'shipDoorOpen': {
+        textureKey: 'ships',
+        closedFrame: 9,
+        openFrame: 11,
+        animationKey: 'shipDoorHOpening',
+        frameWidth: 32,
+        frameHeight: 32,
+        frameCount: 0,
+        animationStartFrame: 0
+    },
 
     // Vertical doors
     'forestDoorVClosed': {
