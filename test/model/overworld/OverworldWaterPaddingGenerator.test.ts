@@ -111,10 +111,10 @@ describe('OverworldWaterPaddingGenerator', () => {
         const collisionLayer = mapData.layers.find((l: any) => l.name === 'Beach/collision');
         expect(collisionLayer).toBeDefined();
         expect(collisionLayer.data).toEqual([
-            5, 5, 5, 5,
-            5, 0, 5, 5,
-            5, 0, 0, 5,
-            5, 5, 5, 5,
+            6, 6, 6, 6,
+            6, 0, 5, 6,
+            6, 0, 0, 6,
+            6, 6, 6, 6,
         ]);
     });
 

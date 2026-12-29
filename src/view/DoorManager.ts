@@ -184,6 +184,19 @@ export class DoorManager {
         }
     }
 
+    /** Animate doors linked to a completed series. */
+    async animateSeriesLinkedDoors(seriesId: string): Promise<void> {
+        const linkedDoors = this.doors.filter((door) =>
+            door.seriesId === seriesId || (!door.seriesId && door.id === seriesId)
+        );
+
+        for (const door of linkedDoors) {
+            if (door.isLocked()) {
+                await this.animateDoorChange(door, true);
+            }
+        }
+    }
+
     /**
      * Unlock a door by ID immediately, without animation.
      * Used for conversation-triggered unlocks.

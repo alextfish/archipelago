@@ -476,12 +476,7 @@ export abstract class ExplorationMapScene extends Phaser.Scene {
             // camera pan and door animation are not covered by a blank screen.
             this.hideSeriesTransitionOverlay();
 
-            const seriesDoor = this.doorManager?.doors.find((door) => door.id === this.currentSeries!.id);
-            if (seriesDoor && seriesDoor.isLocked()) {
-                await this.doorManager?.animateDoorChange(seriesDoor, true);
-            } else if (!seriesDoor) {
-                this.doorManager?.unlockDoor(this.currentSeries.id);
-            }
+            await this.doorManager?.animateSeriesLinkedDoors(this.currentSeries.id);
 
             for (const [npcId, state] of (this.npcSpriteController?.npcSeriesStates.entries() ?? [])) {
                 if (state.getSeries()?.id === this.currentSeries.id) {
@@ -1100,12 +1095,7 @@ export abstract class ExplorationMapScene extends Phaser.Scene {
             return;
         }
 
-        const seriesDoor = this.doorManager?.doors.find((door) => door.id === this.currentSeries!.id);
-        if (seriesDoor && seriesDoor.isLocked()) {
-            await this.doorManager?.animateDoorChange(seriesDoor, true);
-        } else if (!seriesDoor) {
-            this.doorManager?.unlockDoor(this.currentSeries.id);
-        }
+        await this.doorManager?.animateSeriesLinkedDoors(this.currentSeries.id);
 
         for (const [npcId, state] of (this.npcSpriteController?.npcSeriesStates.entries() ?? [])) {
             if (state.getSeries()?.id === this.currentSeries.id) {

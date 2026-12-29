@@ -143,7 +143,7 @@ export class OverworldWaterPaddingGenerator {
                 }
 
                 if (this.getLayerSuffix(String(layer.name ?? '')) === 'collision') {
-                    const borderCollisionGID = this.selectBlockingCollisionGID(sourceData);
+                    const borderCollisionGID = this.selectBlockingCollisionGID();
                     this.fillPaddedBorder(paddedData, newWidth, newHeight, paddingTiles, borderCollisionGID);
                 }
 
@@ -252,9 +252,7 @@ export class OverworldWaterPaddingGenerator {
         return slashIndex >= 0 ? layerName.substring(slashIndex + 1) : layerName;
     }
 
-    private static selectBlockingCollisionGID(sourceData: number[]): number {
-        // const existingBlockingGID = sourceData.find((gid) => typeof gid === 'number' && gid > 0);
-        //return existingBlockingGID ?? 1;
+    private static selectBlockingCollisionGID(): number {
         return 6; // Known water collision tile
     }
 
