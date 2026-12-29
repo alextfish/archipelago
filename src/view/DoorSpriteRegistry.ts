@@ -126,6 +126,40 @@ export const DoorSpriteRegistry: Record<string, DoorSpriteMapping> = {
         frameCount: 0,
         animationStartFrame: 0
     },
+    'fenceDoorHClosed': {
+        textureKey: 'buildings-door-tiles',
+        closedFrame: 100,
+        openFrame: 78,
+        animationKey: 'buildings-door-tiles',
+        frameWidth: 32,
+        frameHeight: 32,
+        frameCount: 0,
+        animationStartFrame: 0,
+        variantsByWidth: {
+            2: {
+                closedFrames: [100, 101],
+                openFrames: [78, 79],
+                animationFrameSequences: [[100, 78], [101, 79]]
+            }
+        }
+    },
+    'fenceDoorHOpen': {
+        textureKey: 'buildings-door-tiles',
+        closedFrame: 100,
+        openFrame: 78,
+        animationKey: 'buildings-door-tiles',
+        frameWidth: 32,
+        frameHeight: 32,
+        frameCount: 0,
+        animationStartFrame: 0,
+        variantsByWidth: {
+            2: {
+                closedFrames: [100, 101],
+                openFrames: [78, 79],
+                animationFrameSequences: [[100, 78], [101, 79]]
+            }
+        }
+    },
 
     // Vertical doors
     'forestDoorVClosed': {

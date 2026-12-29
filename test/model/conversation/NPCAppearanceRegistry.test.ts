@@ -14,6 +14,7 @@ describe('NPCAppearanceRegistry', () => {
             expect(registry.hasAppearance('sailorEW')).toBe(true);
             expect(registry.hasAppearance('Child1')).toBe(true);
             expect(registry.hasAppearance('Child2')).toBe(true);
+            expect(registry.getAppearance('Guard').spriteKey).toBe('Guard');
         });
 
         it('should not have unknown appearances', () => {

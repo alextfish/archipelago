@@ -108,19 +108,19 @@ export class OverworldHUDScene extends Phaser.Scene {
             }
         });
 
-        // Warp button – sits immediately right of the book icon
-        this.warpButton = this.add.text(BOOK_ICON_X + BOOK_ICON_WIDTH, TOP_BUTTON_Y, '⚡', { fontSize: '28px' });
-        this.warpButton.setDepth(200);
-        this.warpButton.setInteractive({ useHandCursor: true });
-        this.warpButton.on('pointerdown', () => {
-            if (this.dialogOpen) {
-                this.hideWarpDialog();
-            } else {
-                this.showWarpDialog();
-            }
-        });
-
         if (Environment.isDevelopment()) {
+            // Warp button – sits immediately right of the book icon
+            this.warpButton = this.add.text(BOOK_ICON_X + BOOK_ICON_WIDTH, TOP_BUTTON_Y, '⚡', { fontSize: '28px' });
+            this.warpButton.setDepth(200);
+            this.warpButton.setInteractive({ useHandCursor: true });
+            this.warpButton.on('pointerdown', () => {
+                if (this.dialogOpen) {
+                    this.hideWarpDialog();
+                } else {
+                    this.showWarpDialog();
+                }
+            });
+
             this.resetButton = this.add.text(BOOK_ICON_X + BOOK_ICON_WIDTH + TOP_BUTTON_WIDTH, TOP_BUTTON_Y, '↺', { fontSize: '28px' });
             this.resetButton.setDepth(200);
             this.resetButton.setInteractive({ useHandCursor: true });

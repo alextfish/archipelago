@@ -129,6 +129,11 @@ export class NPCSpriteController {
             const seriesFile = properties?.find((p: any) => p.name === 'series')?.value;
             const language = properties?.find((p: any) => p.name === 'language')?.value || 'grass';
             const appearanceId = properties?.find((p: any) => p.name === 'appearance')?.value || 'sailorNS';
+            const appearance = this.npcAppearanceRegistry.getAppearance(appearanceId);
+            const spriteKey = appearance.spriteKey;
+            if (!this.scene.textures.exists(spriteKey)) {
+                throw new Error(`Missing sprite texture '${spriteKey}' for NPC '${obj.name}' (${appearanceId})`);
+            }
             const animate = properties?.find((p: any) => p.name === 'animate')?.value === true;
             const pathName = properties?.find((p: any) => p.name === 'path')?.value;
             const speed = Number(properties?.find((p: any) => p.name === 'speed')?.value ?? 0);
@@ -165,7 +170,6 @@ export class NPCSpriteController {
             const movingTopLeft = movingNPCSeed?.path.getPointAt(movingNPCSeed.distance);
             const worldX = movingTopLeft?.x ?? staticWorldPosition.x;
             const worldY = (movingTopLeft?.y ?? (staticWorldPosition.y - this.gridMapper.getCellSize())) + this.gridMapper.getCellSize();
-            const spriteKey = this.npcAppearanceRegistry.getAppearance(appearanceId).spriteKey;
             const sprite = this.scene.add.sprite(worldX, worldY, spriteKey);
             sprite.setOrigin(0, 1);
             sprite.setDepth(worldY);

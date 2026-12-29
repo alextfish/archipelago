@@ -75,6 +75,10 @@ export class NPCAppearanceRegistry {
             },
         });
 
+        this.appearances.set('Guard', {
+            spriteKey: 'Guard',
+        });
+
         // Ruby appearance
         this.appearances.set('Ruby', {
             spriteKey: 'Ruby',

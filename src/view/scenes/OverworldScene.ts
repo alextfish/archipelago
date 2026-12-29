@@ -472,6 +472,8 @@ export class OverworldScene extends ExplorationMapScene {
 
     } catch (error) {
       console.error('Failed to initialize overworld puzzles:', error);
+      this.showInitializationFailure(error);
+      return;
     }
 
     // Cold-start interior resume — runs after puzzle init completes (or even if
@@ -498,6 +500,31 @@ export class OverworldScene extends ExplorationMapScene {
     } catch (error) {
       console.error('[OverworldScene] Failed to resume inside interior on cold start:', error);
     }
+  }
+
+  private showInitializationFailure(error: unknown): void {
+    this.playerController?.setEnabled(false);
+
+    const zoom = this.cameras.main.zoom || 1;
+    const screenWidth = this.scale.width / zoom;
+    const screenHeight = this.scale.height / zoom;
+    this.add.rectangle(screenWidth / 2, screenHeight / 2, screenWidth, screenHeight, 0x171717, 0.96)
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(10_000);
+
+    const detail = error instanceof Error ? error.message : String(error);
+    this.add.text(screenWidth / 2, screenHeight / 2, `Game failed to initialise.\n\n${detail}\n\nSee the browser console for details.`, {
+      fontFamily: 'monospace',
+      fontSize: '16px',
+      color: '#ffffff',
+      align: 'center',
+      wordWrap: { width: screenWidth - 64 },
+    })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setScale(1 / zoom)
+      .setDepth(10_001);
   }
 
   /**

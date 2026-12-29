@@ -60,6 +60,7 @@ export function loadNPCSprites(loader: Phaser.Loader.LoaderPlugin): void {
     // Overworld and constraint NPCs
     sheet('sailorNS', 'resources/sprites/sailorNS.png');
     sheet('sailorEW', 'resources/sprites/sailorEW.png');
+    sheet('Guard', 'resources/sprites/guard.png');
     sheet('Ruby', 'resources/sprites/Ruby.png');
     sheet('Fisherman', 'resources/sprites/Evan.png');   // Evan — MustHaveWaterConstraint
     sheet('Farmer', 'resources/sprites/Yan.png');    // Yan — EnclosedAreaSizeConstraint

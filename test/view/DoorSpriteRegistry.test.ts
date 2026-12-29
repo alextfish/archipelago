@@ -37,6 +37,17 @@ describe('DoorSpriteRegistry', () => {
         expect(getDoorSpriteFrame('shipDoorClosed', false)).toBe(11);
     });
 
+    it('maps two-tile fence doors to left and right Buildings.png frames', () => {
+        const mapping = getDoorSpriteMapping('fenceDoorHClosed');
+
+        expect(mapping?.textureKey).toBe('buildings-door-tiles');
+        expect(mapping?.variantsByWidth?.[2]).toEqual({
+            closedFrames: [100, 101],
+            openFrames: [78, 79],
+            animationFrameSequences: [[100, 78], [101, 79]],
+        });
+    });
+
     it('defines cave multi-tile passability masks with blocked wall edges', () => {
         const mapping = getDoorSpriteMapping('caveDoorClosed');
         expect(mapping).not.toBeNull();
