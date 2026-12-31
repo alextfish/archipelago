@@ -26,14 +26,12 @@ async function runTest() {
         console.log('[TEST] Waiting for player position to be available...');
         await page.waitForTimeout(2000);
 
-        // Quick ping to show test activity - click on constraint NPC marker to verify it exists
+        // Check the constraint NPC marker exists, without clicking: a click walks the player off the start tile
         console.log('[TEST] Verifying constraint NPC count1Test1 exists...');
         const constraintNPCId = 'npc-constraint-forestpuzzle1-IslandBridgeCountConstraint-island_1_2';
         const npcMarkerEarly = await page.$(`[data-testid="${constraintNPCId}"]`);
         if (npcMarkerEarly) {
             console.log('[TEST] ✅ Found constraint NPC marker at startup');
-            await npcMarkerEarly.click();
-            await page.waitForTimeout(100);
         } else {
             console.log('[TEST] ⚠️ Constraint NPC marker not found at startup');
         }
@@ -47,6 +45,9 @@ async function runTest() {
         if (!initialPosition) {
             throw new Error('Could not get initial player position');
         }
+
+        // Walking logs nothing, so log from the page to stop the idle timeout closing the test
+        await page.evaluate(() => console.log('[TEST] Starting walk north'));
 
         // Attempt to walk north for 2 seconds (should be blocked by trees after 2-3 tiles)
         console.log('[TEST] Holding ArrowUp for 2 seconds to walk north...');
@@ -172,7 +173,7 @@ async function runTest() {
         if (conversationStarted) {
             console.log('[TEST] ✅ Constraint NPC conversation started successfully!');
         } else {
-            console.error('[TEST] ❌ Conversation did not start within timeout');
+            throw new Error('Constraint NPC dialogue did not start within timeout');
         }
 
         console.log('[TEST] ✅ All tests passed including constraint NPC interaction!');

@@ -2,6 +2,7 @@ import type { BridgePuzzle } from '@model/puzzle/BridgePuzzle';
 import type { Bridge } from '@model/puzzle/Bridge';
 import type { Door } from '@model/overworld/Door';
 import { CollisionType } from '@model/overworld/CollisionTypes';
+import type { WorldBounds } from '@model/overworld/WorldBounds';
 
 // Re-export CollisionType so existing callers that import it from this module continue to work.
 export { CollisionType } from '@model/overworld/CollisionTypes';
@@ -28,7 +29,7 @@ export interface CollisionSceneHost {
 export class CollisionManager {
     private sceneHost: CollisionSceneHost;
     private originalCollision: Map<string, CollisionType> = new Map();
-    private puzzleBounds: Phaser.Geom.Rectangle | null = null;
+    private puzzleBounds: WorldBounds | null = null;
     private tileSize: number = 32;
     private doors: Door[] = [];
 
@@ -39,7 +40,7 @@ export class CollisionManager {
     /**
      * Update overworld collision based on puzzle bridges
      */
-    updateCollisionFromBridges(puzzle: BridgePuzzle, puzzleBounds: Phaser.Geom.Rectangle): void {
+    updateCollisionFromBridges(puzzle: BridgePuzzle, puzzleBounds: WorldBounds): void {
         console.log(`CollisionManager: Updating collision for puzzle ${puzzle.id}`);
 
         this.puzzleBounds = puzzleBounds;
@@ -84,7 +85,7 @@ export class CollisionManager {
     /**
      * Add collision for a single bridge (used when bridge is placed)
      */
-    addBridgeCollision(bridge: Bridge, puzzleBounds: Phaser.Geom.Rectangle): void {
+    addBridgeCollision(bridge: Bridge, puzzleBounds: WorldBounds): void {
         if (!bridge.start || !bridge.end) {
             return;
         }
@@ -96,7 +97,7 @@ export class CollisionManager {
     /**
      * Remove collision for a single bridge (used when bridge is removed)
      */
-    removeBridgeCollision(bridge: Bridge, puzzleBounds: Phaser.Geom.Rectangle): void {
+    removeBridgeCollision(bridge: Bridge, puzzleBounds: WorldBounds): void {
         if (!bridge.start || !bridge.end) {
             return;
         }
@@ -114,7 +115,7 @@ export class CollisionManager {
         }
     }
 
-    private storeOriginalCollision(puzzleBounds: Phaser.Geom.Rectangle): void {
+    private storeOriginalCollision(puzzleBounds: WorldBounds): void {
         // Calculate tile range for the puzzle area
         const startTileX = Math.floor(puzzleBounds.x / this.tileSize);
         const startTileY = Math.floor(puzzleBounds.y / this.tileSize);
@@ -133,7 +134,7 @@ export class CollisionManager {
         console.log(`CollisionManager: Stored collision for ${this.originalCollision.size} tiles`);
     }
 
-    private applyBridgeCollision(bridge: Bridge, puzzleBounds: Phaser.Geom.Rectangle): void {
+    private applyBridgeCollision(bridge: Bridge, puzzleBounds: WorldBounds): void {
         if (!bridge.start || !bridge.end) {
             return;
         }
@@ -149,7 +150,7 @@ export class CollisionManager {
 
     private getBridgeTilePositions(
         bridge: Bridge,
-        puzzleBounds: Phaser.Geom.Rectangle
+        puzzleBounds: WorldBounds
     ): Array<{ tileX: number; tileY: number }> {
         if (!bridge.start || !bridge.end) {
             return [];

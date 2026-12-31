@@ -1,6 +1,6 @@
 # AI Agent Guidelines for Archipelago
 
-This document contains specific instructions and guidelines for AI coding agents (such as GitHub Copilot) working on the Archipelago project.
+This document contains specific instructions and guidelines for AI coding agents (such as Claude Code and GitHub Copilot) working on the Archipelago project.
 
 > **For comprehensive architecture documentation**, see [ARCHITECTURE.md](ARCHITECTURE.md).  
 > This file focuses on agent-specific workflows and considerations.
@@ -94,6 +94,22 @@ The player's state can be:
 
 When the player solves an overworld puzzle, the bridges are added to the OverworldScene's collisionArray to make them walkable. The map read from Tiled contains a "collision" layer which we **NEVER CHANGE**.
 
+### Overworld Map Files
+
+There are two Tiled source maps in `resources/`, but the game loads only **`overworld.json`**:
+
+| Tiled source | Purpose | Reference export (not loaded by the game) |
+|---|---|---|
+| `map.tmx` | The real game map | `overworld_map.json` |
+| `overworld.tmx` | Playtest/dev test map | `overworld_test.json` |
+
+* The human developer overwrites `overworld.json` from one map or the other, so check which map it currently holds before drawing conclusions from it
+* The export target saved in **both** `.tmx` files is `overworld.json`, so re-exporting either one in Tiled replaces the map the game uses
+* The reference exports can be out of date; treat the `.tmx` files as the source of truth
+* `overworld.json` should be about 3 MB as exported by Tiled. If it is about 25 MB, something has reformatted it with one tile per line: re-export it from Tiled
+* Never read these files whole. Use a script or targeted search instead
+* Agents may make simple programmatic edits to the `.tmx` files (except collision layers). The matching JSON must then be re-exported, so say when that is needed
+
 ### Scene Transitions
 
 **Never call `scene.start()` after gameplay begins** — it destroys the current scene and all in-memory state; it is only valid for the very first scene launched from `main.ts`.
@@ -105,6 +121,12 @@ Always use `scene.sleep()` / `scene.wake()` (or `scene.launch()` for a first-tim
 We use git. **AI agents ONLY commit to git when explicitly instructed.** The human developer makes git commits and pushes. You can use git to revert or stash changes if needed, but never commit unless specifically explicitly told to. However you are encouraged to read git logs to understand recent commits.
 
 ## Testing Best Practices
+
+### When to Run Tests
+
+* **After every significant edit**: run `npm test` and `npx tsc --noEmit` before reporting the work as done, and report any failures
+* **Before a commit** that touches scenes, input, conversations, portals, puzzle entry or `test/playwright/`: also run the E2E tests, with `node .claude/skills/e2e/run.mjs`
+* See `.claude/skills/e2e/SKILL.md` for running, debugging and writing E2E tests. They always use the test map, so never overwrite `overworld.json` for them
 
 ### Playwright E2E Tests
 

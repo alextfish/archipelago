@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { isOverworldPuzzleTileSourceLayerName } from '@model/overworld/PuzzleTileSourceLayers';
-import { OverworldBridgeManager } from '@model/overworld/OverworldBridgeManager';
+import { OverworldBridgeManager } from './OverworldBridgeManager';
 import type { OverworldPuzzleManager } from '@model/overworld/OverworldPuzzleManager';
 import type { GridToWorldMapper } from '@view/GridToWorldMapper';
 import type { Interactable } from '@view/InteractionCursor';

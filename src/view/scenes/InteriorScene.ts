@@ -4,7 +4,7 @@ import { defaultTileConfig } from '@model/overworld/MapConfig';
 import type { OverworldGameState } from '@model/overworld/OverworldGameState';
 import { OverworldPuzzleManager } from '@model/overworld/OverworldPuzzleManager';
 import { CollisionManager, CollisionType } from '@model/overworld/CollisionManager';
-import { OverworldBridgeManager } from '@model/overworld/OverworldBridgeManager';
+import { OverworldBridgeManager } from '@view/OverworldBridgeManager';
 import type { SeriesManager } from '@model/series/SeriesFactory';
 import { TiledLayerUtils } from '@model/overworld/TiledLayerUtils';
 import { OverworldPuzzleController } from '@controller/OverworldPuzzleController';

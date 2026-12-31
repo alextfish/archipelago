@@ -9,7 +9,7 @@ import { NPC } from '@model/conversation/NPC';
 import type { OverworldPuzzleManager } from '@model/overworld/OverworldPuzzleManager';
 import type { OverworldGameState } from '@model/overworld/OverworldGameState';
 import type { CollisionManager } from '@model/overworld/CollisionManager';
-import { OverworldBridgeManager } from '@model/overworld/OverworldBridgeManager';
+import { OverworldBridgeManager } from '@view/OverworldBridgeManager';
 import { TiledLayerUtils } from '@model/overworld/TiledLayerUtils';
 import type { SeriesManager } from '@model/series/SeriesFactory';
 import type { CameraManager } from '@view/CameraManager';

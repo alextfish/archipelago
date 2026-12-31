@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { OverworldGameState } from '@model/overworld/OverworldGameState';
 import { OverworldPuzzleManager } from '@model/overworld/OverworldPuzzleManager';
 import { CollisionManager } from '@model/overworld/CollisionManager';
-import { OverworldBridgeManager } from '@model/overworld/OverworldBridgeManager';
+import { OverworldBridgeManager } from '@view/OverworldBridgeManager';
 import { CameraManager } from '@view/CameraManager';
 import { EmbeddedPuzzleRenderer } from '@view/EmbeddedPuzzleRenderer';
 import { FlowPuzzleRenderer } from '@view/FlowPuzzleRenderer';

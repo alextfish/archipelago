@@ -2,6 +2,8 @@
  * Test that validates TypeScript path mappings and imports work correctly.
  * This helps catch module resolution issues before runtime.
  */
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 
 describe('Module imports and path mappings', () => {
@@ -43,5 +45,23 @@ describe('Module imports and path mappings', () => {
         expect(typeof info).toBe('object');
         expect(info).toHaveProperty('isDevelopment');
         expect(info).toHaveProperty('isDebug');
+    });
+});
+
+describe('Layer separation', () => {
+    it('keeps the model layer free of Phaser, view and controller dependencies', () => {
+        const modelDirectory = path.resolve(__dirname, '../src/model');
+        const forbiddenImport = /(?:from|import)\s*\(?\s*['"](?:phaser|@view\/|@controller\/|(?:\.\.\/)+(?:view|controller)\/)/i;
+        const phaserNamespace = /\bPhaser\.[A-Z]/;
+
+        const violations = readdirSync(modelDirectory, { recursive: true, encoding: 'utf8' })
+            .filter(file => file.endsWith('.ts'))
+            .filter(file => {
+                const source = readFileSync(path.join(modelDirectory, file), 'utf8');
+                const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+                return forbiddenImport.test(code) || phaserNamespace.test(code);
+            });
+
+        expect(violations).toEqual([]);
     });
 });

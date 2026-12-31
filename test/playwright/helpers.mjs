@@ -3,6 +3,7 @@
  * Provides helpers for interacting with test markers, waiting for game events, and more
  */
 
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 // Test constants
@@ -11,6 +12,29 @@ export const IDLE_TIMEOUT = 10000;       // 10 seconds of no activity
 export const ACTIVITY_CHECK_INTERVAL = 1000; // Check every second
 
 export const DEV_PORT = 5173; // Default port where Vite serves the test page
+
+// The map the E2E tests are written against. It is served in place of overworld.json,
+// in the test browser only, so tests do not depend on which map was last exported there.
+export const TEST_MAP_FILE = 'overworld_test.json';
+
+/**
+ * Serve a specific map export whenever the game requests overworld.json
+ * Set TEST_MAP=live to use the real overworld.json instead
+ * @param {Object} context - Playwright browser context
+ * @param {string} [mapFile] - File name within resources/
+ */
+export async function useTestMap(context, mapFile = process.env.TEST_MAP || TEST_MAP_FILE) {
+    if (mapFile === 'live') {
+        console.log('[TEST] Using live map: overworld.json');
+        return;
+    }
+
+    const mapPath = fileURLToPath(new URL(`../../resources/${mapFile}`, import.meta.url));
+    await context.route('**/resources/overworld.json*', (route) => {
+        console.log(`[TEST] Serving ${mapFile} as overworld.json`);
+        return route.fulfill({ path: mapPath, contentType: 'application/json' });
+    });
+}
 
 function resolveBaseURL(baseURL) {
     if (baseURL) {
@@ -34,6 +58,7 @@ function resolveBaseURL(baseURL) {
  * @param {string} config.name - Name of the test for logging
  * @param {string} [config.playerStartID] - Player start ID to use (e.g., "beach", "forest")
  * @param {boolean} [config.headless] - Whether to show browser (false = headless)
+ * @param {string} [config.mapFile] - Map in resources/ to serve as overworld.json (default: TEST_MAP or the test map)
  * @param {number} [config.slowMo] - Slow down actions for visibility (milliseconds)
  * @returns {Promise<Object>} Test context with browser, page, and utilities
  */
@@ -53,6 +78,7 @@ export async function initTest(config) {
     });
 
     const context = await browser.newContext();
+    await useTestMap(context, config.mapFile);
 
     // Set test mode and configuration before creating the page
     await context.addInitScript((testConfig) => {
@@ -171,8 +197,34 @@ export async function navigateAndWaitForLoad(page, baseURL) {
         throw e;
     }
 
+    await dismissNewGameIntro(page);
+
     // Wait a bit more for scene setup
     await page.waitForTimeout(3000);
+}
+
+/**
+ * Dismiss the new-game intro dialogue with the E key, as it blocks input until dismissed.
+ * Every test sees it because each one starts in a fresh browser context with no save.
+ * @param {Object} page - Playwright page
+ */
+export async function dismissNewGameIntro(page) {
+    const waitForIntroShowing = (isExpected) => page.waitForFunction((expected) => {
+        const scene = window.game?.scene.getScene('ConversationScene');
+        return Boolean(scene?.isShowingEnglishMessage) === expected;
+    }, isExpected, { timeout: 8000 });
+
+    await waitForIntroShowing(true);
+    await page.keyboard.press('e');
+    await waitForIntroShowing(false);
+
+    // Forget the intro's own events, so tests only see conversations they start
+    await page.evaluate(() => {
+        if (window.__GAME_EVENTS__) {
+            window.__GAME_EVENTS__.length = 0;
+        }
+    });
+    console.log('[TEST] Dismissed new-game intro');
 }
 
 /**

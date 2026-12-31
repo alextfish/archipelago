@@ -30,9 +30,7 @@
       "@view/*": ["src/view/*"],
       "@controller/*": ["src/controller/*"],
       "@helpers/*": ["src/helpers/*"],
-      "@test-helpers/*": ["test/helpers/*"],
-      "@data/*": ["data/*"],
-      "@core/*": ["core/*"]
+      "@test-helpers/*": ["test/helpers/*"]
     }
   },
   "include": ["src", "test"]

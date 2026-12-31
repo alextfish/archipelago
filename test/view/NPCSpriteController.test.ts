@@ -76,6 +76,7 @@ describe('NPCSpriteController path-following NPCs', () => {
                 ),
             },
             textures: {
+                exists: vi.fn(() => true),
                 get: vi.fn(() => ({
                     getFrameNames: () => ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'],
                 })),
@@ -118,6 +119,16 @@ describe('NPCSpriteController path-following NPCs', () => {
         );
 
         controller.registerAnimations();
+    });
+
+    it('reports which sprite texture is missing when an NPC cannot be drawn', () => {
+        mockScene.textures.exists.mockReturnValue(false);
+
+        expect(() => controller.loadNPCsFromLayer({
+            objects: [
+                { id: 1, name: 'Child1', x: 0, y: 0, properties: [{ name: 'appearance', value: 'Child1' }] },
+            ],
+        } as any, 'npcs')).toThrow(/Missing sprite texture/);
     });
 
     it('advances moving NPCs by speed and turns at segment boundaries', () => {

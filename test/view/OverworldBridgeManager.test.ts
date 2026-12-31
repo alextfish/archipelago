@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { OverworldBridgeManager } from '@model/overworld/OverworldBridgeManager';
+import { OverworldBridgeManager } from '@view/OverworldBridgeManager';
 import { CollisionType } from '@model/overworld/CollisionTypes';
 import type { Bridge } from '@model/puzzle/Bridge';
 

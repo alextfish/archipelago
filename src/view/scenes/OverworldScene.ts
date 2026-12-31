@@ -3,7 +3,7 @@ import { MapUtils } from '@model/overworld/MapConfig';
 import { OverworldPuzzleManager } from '@model/overworld/OverworldPuzzleManager';
 import { OverworldGameState } from '@model/overworld/OverworldGameState';
 import { CollisionManager, CollisionType } from '@model/overworld/CollisionManager';
-import { OverworldBridgeManager } from '@model/overworld/OverworldBridgeManager';
+import { OverworldBridgeManager } from '@view/OverworldBridgeManager';
 import { CameraManager } from '@view/CameraManager';
 import { OverworldPuzzleController } from '@controller/OverworldPuzzleController';
 import { PuzzleHUDManager } from '@view/ui/PuzzleHUDManager';
